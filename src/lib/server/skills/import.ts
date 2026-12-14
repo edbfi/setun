@@ -28,8 +28,7 @@ export interface RegistryEntry {
 }
 
 export type RegistryResult<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly reason: "unavailable" };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly reason: "unavailable" };
 
 const UNAVAILABLE = { ok: false, reason: "unavailable" } as const;
 

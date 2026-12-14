@@ -62,8 +62,7 @@ export function skillIndexEntries(
 
 /** What the load tool returns to the model. */
 export type SkillLoadResult =
-  | { readonly ok: true; readonly text: string }
-  | { readonly ok: false; readonly text: string };
+  { readonly ok: true; readonly text: string } | { readonly ok: false; readonly text: string };
 
 /**
  * Load one skill's body, for a student who is allowed it.
