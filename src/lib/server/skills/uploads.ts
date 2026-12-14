@@ -18,8 +18,7 @@ export interface ParsedSkillFile {
 }
 
 export type SkillFileParse =
-  | { readonly ok: true; readonly skill: ParsedSkillFile }
-  | { readonly ok: false };
+  { readonly ok: true; readonly skill: ParsedSkillFile } | { readonly ok: false };
 
 /** Bounds matching the panel form's, so an upload cannot exceed what is editable. */
 const MAX_NAME = 60;

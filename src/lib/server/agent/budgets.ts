@@ -133,8 +133,7 @@ export type BudgetRefusal = "student-allowance-exhausted" | "classroom-cap-exhau
  * exactly when the turn is refused, and the caller reads it without asserting.
  */
 export type BudgetDecision =
-  | { readonly allowed: true }
-  | { readonly allowed: false; readonly refusal: BudgetRefusal };
+  { readonly allowed: true } | { readonly allowed: false; readonly refusal: BudgetRefusal };
 
 export interface DailyConsumption {
   readonly studentTokens: number;
