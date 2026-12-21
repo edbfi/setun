@@ -1,5 +1,5 @@
 # Setun application image: the @sveltejs/adapter-bun build, started by `bun ./server.js` (PRD §5).
-FROM oven/bun:1.4-alpine AS build
+FROM oven/bun:1.5-alpine AS build
 WORKDIR /app
 
 COPY package.json bun.lock ./
@@ -9,7 +9,7 @@ COPY . .
 RUN bun --bun run build
 RUN bun build ./scripts/recover-educator.ts --target=bun --outfile=/app/recover-educator.js
 
-FROM oven/bun:1.4-alpine AS runtime
+FROM oven/bun:1.5-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 # `docker stop` (and `docker compose stop`) sends SIGTERM and kills the process
