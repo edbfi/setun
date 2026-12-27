@@ -151,6 +151,7 @@ const RUNTIME_MODULES = [
   "react-dom/client",
   "svelte",
   "svelte/internal/client",
+  "svelte/internal/init-operations",
   "svelte/internal/disclose-version",
   "svelte/internal/flags/legacy",
   "svelte/internal/flags/async",

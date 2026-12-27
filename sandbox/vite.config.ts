@@ -32,6 +32,7 @@ const RUNTIMES = [
   "react-jsx-runtime",
   "svelte",
   "svelte-internal-client",
+  "svelte-init-operations",
   "svelte-disclose-version",
   "svelte-flags-legacy",
   "svelte-flags-async",
@@ -61,9 +62,9 @@ const compilerInput = Object.fromEntries([entryInput(COMPILER)]);
  * The sandbox is built in three passes (see `build:sandbox`).
  *
  * The runner has to end up as a single self-contained script inlined into
- * `index.html`, which means `inlineDynamicImports` — and Rollup only allows that
- * for a build with exactly one input. The pinned runtimes are ten separate
- * entries by design, because an artifact's import map names them individually.
+ * `index.html`, so its single-input build disables code splitting.
+ * The pinned runtimes have separate entries because the artifact import map
+ * names them individually.
  * The Svelte compiler is a third pass for the reason given above `COMPILER`.
  * No pass can be another, so each builds what it needs, and only the first is
  * allowed to empty the directory the others add to.
@@ -160,13 +161,8 @@ export default defineConfig({
     // Only the first pass clears the directory; the other two add to it.
     emptyOutDir: target === "runner",
     target: "es2022",
-    // Vite's preload helper rewrites dynamic imports to reference a
-    // `__VITE_PRELOAD__` constant it substitutes when it emits the chunk. The
-    // runner is inlined into the HTML rather than emitted, so that substitution
-    // never happens and the constant reaches the browser undefined — the
-    // compiler worker then dies on `__VITE_PRELOAD__ is not defined` the first
-    // time a pupil opens a non-static artifact. Nothing here benefits from
-    // preloading anyway: after inlining there is only one script.
+    // No preload links are needed. The runner and compiler are self-contained,
+    // and the host supplies runtime chunks on demand through the manifest.
     modulePreload: false,
     rollupOptions: {
       // Without this the runtime entries are tree-shaken down to their side
@@ -182,7 +178,7 @@ export default defineConfig({
       output: {
         // One chunk, so the compiler worker travels inside the inlined runner
         // instead of behind a fetch an opaque origin is not allowed to make.
-        inlineDynamicImports: target === "runner" || target === "compiler",
+        codeSplitting: target === "runtimes",
         entryFileNames: (chunk) =>
           chunk.name.startsWith("runtimes/") ? "[name].js" : "assets/[name]-[hash].js",
         chunkFileNames: "assets/[name]-[hash].js",
@@ -319,6 +315,7 @@ export default defineConfig({
           "react-dom/client": "react-dom-client",
           svelte: "svelte",
           "svelte/internal/client": "svelte-internal-client",
+          "svelte/internal/init-operations": "svelte-init-operations",
           "svelte/internal/disclose-version": "svelte-disclose-version",
           "svelte/internal/flags/legacy": "svelte-flags-legacy",
           "svelte/internal/flags/async": "svelte-flags-async",
@@ -374,47 +371,37 @@ export default defineConfig({
        */
       enforce: "post",
       apply: "build",
-      generateBundle(_options, bundle) {
-        const html = Object.values(bundle).find(
-          (item) => item.type === "asset" && item.fileName === "index.html",
-        );
-        if (html?.type !== "asset") return;
+      generateBundle: {
+        // Let Vite resolve its preload markers before we inline and remove the entry.
+        order: "post",
+        handler(_options, bundle) {
+          const html = Object.values(bundle).find(
+            (item) => item.type === "asset" && item.fileName === "index.html",
+          );
+          if (html?.type !== "asset") return;
 
-        const entry = Object.values(bundle).find(
-          (item) => item.type === "chunk" && item.isEntry && item.name === "index",
-        );
-        if (entry?.type !== "chunk") return;
+          const entry = Object.values(bundle).find(
+            (item) => item.type === "chunk" && item.isEntry && item.name === "index",
+          );
+          if (entry?.type !== "chunk") return;
 
-        const linked = new RegExp(
-          `<script[^>]*src="[^"]*${entry.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*></script>`,
-        );
-        const source = typeof html.source === "string" ? html.source : html.source.toString();
-        if (!linked.test(source)) {
-          this.warn(`runner chunk ${entry.fileName} is not linked from index.html; not inlined`);
-          return;
-        }
+          const linked = new RegExp(
+            `<script[^>]*src="[^"]*${entry.fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*></script>`,
+          );
+          const source = typeof html.source === "string" ? html.source : html.source.toString();
+          if (!linked.test(source)) {
+            this.warn(`runner chunk ${entry.fileName} is not linked from index.html; not inlined`);
+            return;
+          }
 
-        const code = entry.code
-          /**
-           * Vite wraps every dynamic import in its preload helper and passes a
-           * `__VITE_PRELOAD__` placeholder it substitutes as it writes the
-           * chunk. This chunk is never written — it becomes part of the
-           * document — so the placeholder would survive into the browser and
-           * throw `__VITE_PRELOAD__ is not defined` the first time a pupil
-           * opens a non-static artifact. `inlineDynamicImports` has already put
-           * the imported module in this same bundle, so there is nothing left
-           * to preload and an empty dependency list is the honest value.
-           */
-          .replace(/__VITE_PRELOAD__/g, "void 0")
-          // `</script>` inside the bundle would close this tag early; nothing
-          // else needs escaping, because the content is JavaScript in a module
-          // script.
-          .replace(/<\/script>/gi, String.raw`<\/script>`);
-        html.source = source.replace(linked, `<script type="module">\n${code}\n</script>`);
+          // Escape closing tags and insert the code literally, including any $ replacements.
+          const code = entry.code.replace(/<\/script>/gi, String.raw`<\/script>`);
+          html.source = source.replace(linked, () => `<script type="module">\n${code}\n</script>`);
 
-        // The chunk is now part of the document; leaving it on disk would invite
-        // the same unfetchable request back in via a stale reference.
-        delete bundle[entry.fileName];
+          // The chunk is now part of the document; leaving it on disk would invite
+          // the same unfetchable request back in via a stale reference.
+          delete bundle[entry.fileName];
+        },
       },
     },
   ],
