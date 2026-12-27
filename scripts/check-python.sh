@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+unset UV_PYTHON_PREFERENCE UV_NO_MANAGED_PYTHON VIRTUAL_ENV CONDA_PREFIX
 export UV_MANAGED_PYTHON=1
 uv sync --locked --project scripts
 uv run --locked --project scripts ruff check --config scripts/ruff.toml scripts scripts/devsuite
