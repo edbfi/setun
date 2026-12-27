@@ -96,7 +96,8 @@ reachable only from the app's internal network and has no published host port.
 For local development, install:
 
 - [Bun](https://bun.com) 1.4 or newer
-- Python 3.14 for the development suite
+- Python 3.14 or 3.15 for the development suite
+- [uv](https://docs.astral.sh/uv/) for the Python checks, which use managed Python 3.14
 - [prek](https://prek.j178.dev) for repository hooks
 
 Then run:
@@ -349,6 +350,14 @@ bun run check:python  # locked Ruff, format, strict types, syntax, dev-suite tes
 ```
 
 Install Chromium once with `bunx playwright install chromium` if it is not already available.
+
+CI also runs the dev-suite tests on Python 3.15. Run the same check in an isolated environment
+to keep the Python hooks on the 3.14 pin in `scripts/.python-version`.
+
+```sh
+UV_MANAGED_PYTHON=1 uv run --locked --project scripts --isolated --no-dev --python 3.15 \
+  python -m unittest discover -s scripts/lib/devsuite/tests -t scripts/lib
+```
 
 Test filenames select their runner:
 

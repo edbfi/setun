@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-uv sync --project scripts --frozen
-uv run --project scripts --frozen ruff check --config scripts/ruff.toml scripts scripts/devsuite
-uv run --project scripts --frozen ruff format --check --config scripts/ruff.toml scripts scripts/devsuite
-uv run --project scripts --frozen python scripts/check-python.py
-uv run --project scripts --frozen python -m compileall -q scripts/lib/devsuite
-uv run --project scripts --frozen python -m unittest discover --start-directory scripts/lib/devsuite/tests --top-level-directory scripts/lib
+export UV_MANAGED_PYTHON=1
+uv sync --locked --project scripts
+uv run --locked --project scripts ruff check --config scripts/ruff.toml scripts scripts/devsuite
+uv run --locked --project scripts ruff format --check --config scripts/ruff.toml scripts scripts/devsuite
+uv run --locked --project scripts python scripts/check-python.py
+uv run --locked --project scripts python -m compileall -q scripts/lib/devsuite
+uv run --locked --project scripts python -m unittest discover --start-directory scripts/lib/devsuite/tests --top-level-directory scripts/lib

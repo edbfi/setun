@@ -85,19 +85,19 @@ repos:
         always_run: true
       - id: python-ruff
         name: Python lint
-        entry: uv run --project scripts --frozen ruff check --config scripts/ruff.toml
+        entry: uv run --locked --managed-python --project scripts ruff check --config scripts/ruff.toml
         language: system
         types: [python]
         files: ^scripts/
       - id: python-format
         name: Python format
-        entry: uv run --project scripts --frozen ruff format --check --config scripts/ruff.toml
+        entry: uv run --locked --managed-python --project scripts ruff format --check --config scripts/ruff.toml
         language: system
         types: [python]
         files: ^scripts/
       - id: python-types
         name: Python types
-        entry: uv run --project scripts --frozen python scripts/check-python.py
+        entry: uv run --locked --managed-python --project scripts python scripts/check-python.py
         language: system
         pass_filenames: false
         files: ^scripts/
@@ -131,7 +131,7 @@ repos:
       # Fails when scripts/uv.lock no longer matches scripts/pyproject.toml.
       - id: uv-lock
         name: Python lockfile is up to date
-        entry: uv lock --check --project scripts
+        entry: uv lock --check --managed-python --project scripts
         language: system
         files: ^scripts/(pyproject\.toml|uv\.lock)$
         pass_filenames: false
