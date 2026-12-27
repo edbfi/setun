@@ -355,7 +355,7 @@ CI also runs the dev-suite tests on Python 3.15. Run the same check in an isolat
 to keep the local Python hooks on the 3.14 pin in `scripts/.python-version`.
 
 ```sh
-UV_MANAGED_PYTHON=1 uv run --locked --project scripts --isolated --no-dev --python 3.15 \
+env -u UV_PYTHON_PREFERENCE UV_MANAGED_PYTHON=1 uv run --locked --project scripts --isolated --no-dev --python 3.15 \
   python -m unittest discover -s scripts/lib/devsuite/tests -t scripts/lib
 ```
 
