@@ -30,23 +30,20 @@ jobs:
             chmod +x "$RUNNER_TEMP/bun-only/$tool"
           done
           echo "$RUNNER_TEMP/bun-only" >> "$GITHUB_PATH"
-      # The scripts/ uv project: Python hooks, its lockfile and the dev-suite tests.
-      - name: Read Python version
-        id: python
-        working-directory: scripts
-        run: |
-          version="$(cat .python-version)"
-          test -n "$version"
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with: { python-version: "${{ steps.python.outputs.version }}" }
+        with: { version: latest-known, require-checksums: true, enable-cache: true }
+      - run: uv python install -- "$(cat .python-version)"
+        working-directory: scripts
+      # Install the shared tooling runtime separately from the dev suite.
+      - run: uv python install 3.15
+      - run: uv sync --locked
+        working-directory: scripts
       - run: bun ci
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with: { extra-args: "--all-files --hook-stage manual" }
-  # Vitest: components in Chromium (Browser Mode) and the Vite server project.
-  component:
+  browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -62,33 +59,17 @@ jobs:
           done
           echo "$RUNNER_TEMP/bun-only" >> "$GITHUB_PATH"
       - run: bun ci
-      - run: bunx --bun --no-install playwright install --with-deps chromium
+      - id: chromium
+        run: bunx --bun --no-install playwright install --with-deps chromium
       - run: bun run --bun test:component
-  # Playwright against the built app: app, sandbox, stub model gateway and a cold
-  # first-run server (playwright.config.ts). No real gateway, provider or MCP credential.
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions: { contents: read }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with: { bun-version-file: package.json }
-      - name: Fail on node, npm and npx (Bun only)
-        run: |
-          mkdir -p "$RUNNER_TEMP/bun-only"
-          for tool in node npm npx; do
-            printf '#!/bin/sh\necho "::error::%s called; run it under Bun (--bun)" >&2\nexit 97\n' "$tool" > "$RUNNER_TEMP/bun-only/$tool"
-            chmod +x "$RUNNER_TEMP/bun-only/$tool"
-          done
-          echo "$RUNNER_TEMP/bun-only" >> "$GITHUB_PATH"
-      - run: bun ci
-      - run: bunx --bun --no-install playwright install --with-deps chromium
+        timeout-minutes: 20
+      # Playwright starts its own app, sandbox, stub gateway and cold first-run server.
       - run: bun run --bun test:e2e
+        if: ${{ !cancelled() && steps.chromium.outcome == 'success' }}
+        timeout-minutes: 30
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,31 +85,17 @@ jobs:
           done
           echo "$RUNNER_TEMP/bun-only" >> "$GITHUB_PATH"
       - run: bun ci
-      - run: bun run --bun build
+      - id: build
+        run: bun run --bun build
       - run: bun run --bun smoke
-  container:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions: { contents: read }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with: { bun-version-file: package.json }
-      - name: Fail on node, npm and npx (Bun only)
-        run: |
-          mkdir -p "$RUNNER_TEMP/bun-only"
-          for tool in node npm npx; do
-            printf '#!/bin/sh\necho "::error::%s called; run it under Bun (--bun)" >&2\nexit 97\n' "$tool" > "$RUNNER_TEMP/bun-only/$tool"
-            chmod +x "$RUNNER_TEMP/bun-only/$tool"
-          done
-          echo "$RUNNER_TEMP/bun-only" >> "$GITHUB_PATH"
-      - run: bun ci
-      - run: bun run --bun build
+        timeout-minutes: 20
+      # Compose serves the same host sandbox build with its own throwaway state.
       - run: bun run --bun smoke:container
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 20
   ci-ok:
     if: always()
-    needs: [checks, component, e2e, smoke, container]
+    needs: [checks, browser, smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
@@ -165,15 +132,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - name: Read Python version
-        id: python
-        run: |
-          version="$(cat .python-version)"
-          test -n "$version"
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with: { python-version: "${{ steps.python.outputs.version }}" }
+        with: { version: latest-known, require-checksums: true, enable-cache: false }
+      - run: uv python install -- "$(cat .python-version)"
       - run: |
           requirements="$RUNNER_TEMP/audit-requirements.txt"
           uv export --locked --all-groups --no-emit-project --no-emit-workspace --format requirements-txt --output-file "$requirements"
-          uvx pip-audit --require-hashes --disable-pip -r "$requirements"
+          uvx --managed-python --python "$(cat .python-version)" pip-audit --require-hashes --disable-pip -r "$requirements"
