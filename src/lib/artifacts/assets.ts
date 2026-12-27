@@ -81,6 +81,7 @@ export const FRAMEWORK_ENTRIES: Readonly<Record<"react" | "svelte", readonly str
   svelte: [
     "svelte",
     "svelte-internal-client",
+    "svelte-init-operations",
     "svelte-disclose-version",
     "svelte-flags-legacy",
     "svelte-flags-async",

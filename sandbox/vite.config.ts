@@ -32,6 +32,7 @@ const RUNTIMES = [
   "react-jsx-runtime",
   "svelte",
   "svelte-internal-client",
+  "svelte-init-operations",
   "svelte-disclose-version",
   "svelte-flags-legacy",
   "svelte-flags-async",
@@ -160,7 +161,8 @@ export default defineConfig({
     // Only the first pass clears the directory; the other two add to it.
     emptyOutDir: target === "runner",
     target: "es2022",
-    // The runner and compiler are each self-contained.
+    // No preload links are needed. The runner and compiler are self-contained,
+    // and the host supplies runtime chunks on demand through the manifest.
     modulePreload: false,
     rollupOptions: {
       // Without this the runtime entries are tree-shaken down to their side
@@ -313,6 +315,7 @@ export default defineConfig({
           "react-dom/client": "react-dom-client",
           svelte: "svelte",
           "svelte/internal/client": "svelte-internal-client",
+          "svelte/internal/init-operations": "svelte-init-operations",
           "svelte/internal/disclose-version": "svelte-disclose-version",
           "svelte/internal/flags/legacy": "svelte-flags-legacy",
           "svelte/internal/flags/async": "svelte-flags-async",
