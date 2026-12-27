@@ -97,8 +97,8 @@ For local development, install:
 
 - [Bun](https://bun.com) 1.4 or newer
 - Python 3.14 or 3.15 for the development suite
-- [uv](https://docs.astral.sh/uv/) for the Python checks, which use managed Python 3.14
-- [prek](https://prek.j178.dev) for repository hooks
+- [uv](https://docs.astral.sh/uv/) on `PATH` for managed Python 3.14 (scripts) and 3.15 (shared hook)
+- [prek](https://prek.j178.dev) 0.5.0 or newer for repository hooks
 
 Then run:
 
@@ -352,7 +352,7 @@ bun run check:python  # locked Ruff, format, strict types, syntax, dev-suite tes
 Install Chromium once with `bunx playwright install chromium` if it is not already available.
 
 CI also runs the dev-suite tests on Python 3.15. Run the same check in an isolated environment
-to keep the Python hooks on the 3.14 pin in `scripts/.python-version`.
+to keep the local Python hooks on the 3.14 pin in `scripts/.python-version`.
 
 ```sh
 UV_MANAGED_PYTHON=1 uv run --locked --project scripts --isolated --no-dev --python 3.15 \

@@ -42,7 +42,7 @@ updates:
       patch-minor: { patterns: ["*"], update-types: [minor, patch] }
   - package-ecosystem: docker-compose
     directories: [/, /scripts]
-    schedule: { interval: weekly, day: friday, time: "05:15", timezone: Europe/Copenhagen }
+    schedule: { interval: weekly, day: friday, time: "05:10", timezone: Europe/Copenhagen }
     cooldown: { exclude: ["*"] } # zizmor: ignore[dependabot-cooldown] -- updates merge on green without delay
     commit-message: { prefix: chore, include: scope }
     groups:
