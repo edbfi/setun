@@ -46,6 +46,8 @@ export default defineConfig({
       project: "./project.inlang",
       outdir: "./src/lib/paraglide",
       emitTsDeclarations: true,
+      // Bun and Playwright import these files outside Vite after a production build.
+      outputStructure: "message-modules",
     }),
   ],
   /*
