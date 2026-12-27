@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export UV_MANAGED_PYTHON=1
 uv sync --locked --project scripts
 uv run --locked --project scripts ruff check --config scripts/ruff.toml scripts scripts/devsuite
 uv run --locked --project scripts ruff format --check --config scripts/ruff.toml scripts scripts/devsuite

@@ -96,7 +96,8 @@ reachable only from the app's internal network and has no published host port.
 For local development, install:
 
 - [Bun](https://bun.com) 1.4 or newer
-- Python 3.14 for the development suite
+- Python 3.14 or 3.15 for the development suite
+- [uv](https://docs.astral.sh/uv/) for the Python checks, which use managed Python 3.14
 - [prek](https://prek.j178.dev) for repository hooks
 
 Then run:

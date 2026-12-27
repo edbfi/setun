@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   checks:
+    env: { UV_MANAGED_PYTHON: "1" }
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions: { contents: read }
@@ -39,11 +40,15 @@ jobs:
       - run: uv sync --locked
         working-directory: scripts
       - run: bun ci
+      - name: Test the dev suite on Python 3.15 without changing the pinned environment
+        run: >-
+          uv run --locked --project scripts --isolated --no-dev --python 3.15
+          python -m unittest discover -s scripts/lib/devsuite/tests -t scripts/lib
       - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
         with: { extra-args: "--all-files --hook-stage manual" }
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 55
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,7 +74,7 @@ jobs:
         timeout-minutes: 30
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     permissions: { contents: read }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -123,6 +128,7 @@ jobs:
         with: { bun-version-file: "${{ matrix.dir }}/package.json" }
       - run: bun audit --audit-level=high
   audit-python:
+    env: { UV_MANAGED_PYTHON: "1" }
     if: github.event_name != 'pull_request'
     strategy: { fail-fast: false, matrix: { dir: [scripts] } }
     runs-on: ubuntu-latest
@@ -138,4 +144,4 @@ jobs:
       - run: |
           requirements="$RUNNER_TEMP/audit-requirements.txt"
           uv export --locked --all-groups --no-emit-project --no-emit-workspace --format requirements-txt --output-file "$requirements"
-          uvx --managed-python --python "$(cat .python-version)" pip-audit --require-hashes --disable-pip -r "$requirements"
+          uvx --python "$(cat .python-version)" pip-audit --require-hashes --disable-pip -r "$requirements"

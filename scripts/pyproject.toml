@@ -10,4 +10,3 @@ dev = ["ruff==0.17.8", "basedpyright==1.40.2"]
 
 [tool.uv]
 package = false
-python-preference = "only-managed"
