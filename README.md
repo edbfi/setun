@@ -40,15 +40,21 @@ Setun gives a school class its own place to learn with AI, in Danish or English.
 
 - a made-up name such as `curious-otter`, and a nickname if the student adds one
 - conversations, attached files, creations and the student's own skills (instructions they write for the AI)
+- instructions you write for a student
 - AI usage, when the student was last seen, and the IP address of every sign-in attempt
 - the access code as a keyed hash with its last four characters, never in full
 
-Conversations are deleted after 30 days without use. Creations stay until they are deleted. You can change both for each class. Deleting a student or a class removes their work. Three things remain: sign-in records, files attached to a conversation that the student deleted, and nightly backups, for up to 14 days.
+Conversations are deleted after 30 days without use. Creations stay until they are deleted. You can change both for each class. An image the AI made keeps the request behind it. Deleting a student or a class removes their work, with these exceptions:
+
+- Sign-in records, with IP addresses, stay until someone removes them from the server.
+- So do files attached to a conversation that the student deleted.
+- Nightly backups keep deleted work for up to 14 days.
 
 **The AI provider receives**
 
 - the conversation, its attached files, and the creations made in it
-- your instructions for the class and the student, and the skills in use
+- your instructions for the class and the student
+- the name and description of every skill the student can use, and the full text of those the AI opens
 - a conversation's first message, to the model you choose for writing titles
 
 It does not receive the student's made-up name, nickname, access code or IP address, unless someone writes them in one of these. Tool servers you connect receive what the AI sends them.
@@ -58,7 +64,7 @@ It does not receive the student's made-up name, nickname, access code or IP addr
 - each student's made-up name, nickname, status, usage and its cost, when they were last seen, and the end of their code
 - every skill a student writes, in full
 
-No page shows the educator a student's conversations, files or creations.
+No page shows the educator a student's conversations, files or creations, only how many a class has.
 
 > [!IMPORTANT]
 > This is not a technical lock. Whoever creates a new card can sign in with it and read that student's work, and whoever runs the server can read the database, files and backups. Tell students this, and ask them not to write names or private things in the chat.
@@ -74,7 +80,7 @@ bun install
 ./scripts/devsuite start
 ```
 
-Sign in as the educator with the address and password it prints. This copy is for looking around on your own computer: the AI answers only once a model is connected, as below.
+Sign in as the educator with the address and password it prints. This copy is for looking around on your own computer, and the AI does not answer in it. To use Setun with a model, set it up as below.
 
 ## Set it up for a class
 
@@ -108,10 +114,9 @@ You need a server with [Docker](https://docs.docker.com/get-docker/) Compose, Bu
    bun run build:sandbox
    docker compose run --rm --no-deps app touch /data/db/setun.sqlite
    docker compose up -d --build
-   docker compose logs app
    ```
 
-5. Open your first address and enter the setup token from the log within 15 minutes. If it expires, run `docker compose restart app` for a new one. The guide then creates your account, a model, a class and the first cards.
+5. Open your first address, then run `docker compose logs app` and enter the setup token it shows within 15 minutes. If it expires, run `docker compose restart app`, reload the page and look again. The guide then creates your account, a model, a class and the first cards.
 
 > [!WARNING]
 > Keep a copy of `.env` somewhere safe and never change `SETUN_STUDENT_CODE_PEPPER`. With another value, every student card stops working.

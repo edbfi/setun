@@ -16,7 +16,7 @@ Setun must be running. All educator sessions are signed out. Student sessions an
 
 Without Docker, run `bun run recover:educator` in the repository, with the same environment as the server.
 
-If `SETUN_EDUCATOR_SEED_USERNAME` and `SETUN_EDUCATOR_SEED_PASSWORD` are set, you can also change either one and restart. Restarting with the old pair does not undo a recovery.
+If `SETUN_EDUCATOR_SEED_USERNAME` and `SETUN_EDUCATOR_SEED_PASSWORD` are set, you can also change either one and run `docker compose up -d`. Restarting with the old pair does not undo a recovery.
 
 ## Access slips and QR codes
 
@@ -78,7 +78,7 @@ If Setun says the database does not exist, check that the `db` volume is mounted
 > [!WARNING]
 > The two addresses must be on different hosts. That separation keeps code written by a student or the AI away from the app.
 
-Caddy gets certificates by itself when the server can be reached from the internet. On a closed network, add `tls internal` to both site blocks in the `Caddyfile`. Devices must then trust Caddy's certificate.
+Caddy gets certificates by itself when the server can be reached from the internet. On a closed network, add `tls internal` to both site blocks in the `Caddyfile` and run `docker compose restart caddy`. Devices must then trust Caddy's certificate.
 
 Setun refuses changes sent from any other address. A script that calls its API must send the app address as its `Origin` header.
 

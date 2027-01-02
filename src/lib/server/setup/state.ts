@@ -31,7 +31,7 @@ export const SETUP_PATH = "/setup";
  * Paths the gate lets through while setup is incomplete.
  *
  * The wizard itself, the client bundle it needs to be more than a stack of plain
- * forms, and the two files a browser and a crawler fetch without being asked to.
+ * forms, and the files a browser and a crawler fetch without being asked to.
  * Everything else redirects: a half-configured Setun has nothing else worth
  * showing, and a login form that cannot succeed is worse than a redirect.
  */
@@ -39,6 +39,7 @@ const EXEMPT_PATHS: ReadonlySet<string> = new Set([
   "/favicon.ico",
   "/robots.txt",
   "/setun-mark.svg",
+  "/setun-mark-small.svg",
 ]);
 
 export function isSetupGateExempt(pathname: string): boolean {

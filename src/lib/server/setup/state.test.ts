@@ -54,6 +54,7 @@ describe("isSetupGateExempt", () => {
     expect(isSetupGateExempt("/favicon.ico")).toBe(true);
     expect(isSetupGateExempt("/robots.txt")).toBe(true);
     expect(isSetupGateExempt("/setun-mark.svg")).toBe(true);
+    expect(isSetupGateExempt("/setun-mark-small.svg")).toBe(true);
   });
 
   it("redirects everything else, including a path that merely starts like the wizard", () => {
