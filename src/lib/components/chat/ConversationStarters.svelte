@@ -35,7 +35,7 @@ const starters = $derived([
 </script>
 
 <div class="flex flex-col items-center gap-6 pt-10 pb-2 text-center sm:pt-16">
-  <SetunMark size={40} class="text-primary" />
+  <SetunMark size={40} />
 
   <div class="flex flex-col gap-1.5">
     <h1 class="text-lg font-semibold tracking-tight text-foreground">{m.chat_empty_heading()}</h1>

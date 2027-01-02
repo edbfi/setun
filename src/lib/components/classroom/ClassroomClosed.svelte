@@ -55,7 +55,7 @@ const nextOpening = $derived.by(() => {
   class="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16 text-center"
   role="status"
 >
-  <SetunMark size={32} class="text-muted-foreground" />
+  <SetunMark size={32} />
 
   <div class="flex flex-col gap-1.5">
     <h1 class="text-base font-semibold text-foreground">{m.classroom_closed_title()}</h1>
