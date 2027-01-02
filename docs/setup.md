@@ -55,7 +55,20 @@ Copy the `backups` volume to another machine. Setun writes a snapshot every nigh
 
 Keep a copy of `.env` too, but not in the same place. Without the same `SETUN_STUDENT_CODE_PEPPER`, no access code works.
 
-To restore, stop Setun. Put the two parts back as `/data/db/setun.sqlite` and `/data/storage`, and remove any `setun.sqlite-wal` and `setun.sqlite-shm` beside the database. Then start it again.
+To restore, put the snapshot's date in place of `2027-01-31` and run:
+
+```sh
+docker compose stop app
+docker compose run --rm --no-deps app sh -ec '
+  cd /data && ls -d backups/setun-$0.sqlite backups/storage-$0
+  rm -rf db/setun.sqlite* storage/*
+  cp backups/setun-$0.sqlite db/setun.sqlite
+  cp -r backups/storage-$0/. storage/' 2027-01-31
+docker compose start app
+```
+
+> [!WARNING]
+> This replaces everything Setun has now. If either part of the snapshot is missing, it stops without changing anything.
 
 > [!NOTE]
 > Work that was deleted stays in the snapshots until they expire.
