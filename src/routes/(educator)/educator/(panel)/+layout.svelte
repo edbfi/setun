@@ -26,7 +26,7 @@ const current = $derived(page.url.pathname);
     class="flex shrink-0 flex-col gap-4 border-b border-border p-4 sm:w-56 sm:border-r sm:border-b-0"
   >
     <div class="flex items-center gap-2">
-      <SetunMark size={20} class="text-primary" />
+      <SetunMark size={20} />
       <span class="text-sm font-semibold text-foreground">{m.educator_panel_title()}</span>
     </div>
 

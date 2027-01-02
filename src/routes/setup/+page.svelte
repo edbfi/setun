@@ -50,7 +50,7 @@ const stepFailure = $derived(setupErrorMessage(failure));
 
 <main class="mx-auto flex min-h-svh max-w-2xl flex-col gap-8 px-6 py-12">
   <header class="flex flex-col gap-2">
-    <SetunMark size={28} class="text-primary" />
+    <SetunMark size={28} />
     <h1 class="text-lg font-semibold text-foreground">{m.setup_title()}</h1>
     <p class="text-sm text-muted-foreground">{m.setup_intro()}</p>
   </header>

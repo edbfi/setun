@@ -19,7 +19,7 @@ let { form }: PageProps = $props();
 
 <main class="mx-auto flex min-h-svh max-w-sm flex-col justify-center gap-6 px-6 py-12">
   <div class="flex flex-col gap-2">
-    <SetunMark size={28} class="text-primary" />
+    <SetunMark size={28} />
     <h1 class="text-lg font-semibold text-foreground">{m.educator_login_title()}</h1>
     <p class="text-sm text-muted-foreground">{m.educator_login_intro()}</p>
   </div>

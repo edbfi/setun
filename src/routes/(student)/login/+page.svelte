@@ -54,7 +54,7 @@ onMount(() => {
 
 <main class="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-6 p-6">
   <div class="flex flex-col items-center gap-3 text-center">
-    <SetunMark size={48} class="text-primary" />
+    <SetunMark size={48} />
     <h1 class="text-xl font-semibold text-foreground">{m.login_title()}</h1>
     <p class="text-sm text-muted-foreground">{m.login_intro()}</p>
   </div>
